@@ -28,7 +28,8 @@ from .symbol_map import BALLOONS, END_CLOSURES, SHEET, UnmappedItem, balloon_for
 
 POSITIONS = {"NC": "normally closed", "NO": "normally open", "CSO": "car-sealed open", "CSC": "car-sealed closed",
              "LO": "locked open", "LC": "locked closed"}
-FAILS = {"FC": "fail closed", "FO": "fail open", "FL": "fail last (locked)", "FI": "fail indeterminate"}
+FAILS = {"FC": "fail closed", "FO": "fail open", "FL": "fail last (locked)", "FLC": "fail locked, closes on minimum signal",
+         "FLO": "fail locked, opens on minimum signal", "FI": "fail indeterminate"}
 OTHER = {"BL": "battery limit", "TEMP": "temporary strainer", "SET": "relief set pressure", "SIS": "safety instrumented system",
          "NTS": "not to scale", "FOT": "flat on top", "FOB": "flat on bottom", "HOLD": "unresolved item, see holds"}
 
@@ -43,6 +44,7 @@ LABELS = {
     "instruments/bubble-dcs": "DCS function, shared display",
     "instruments/bubble-plc": "PLC function",
     "instruments/bubble-sis": "safety instrumented function",
+    "instruments/bubble-sis-single": "safety instrumented function",
     "instruments/interlock": "interlock (cause and effect)",
     "sheet/offpage": "off-page connector, process",
     "sheet/offpage-utility": "off-page connector, utility",
@@ -194,6 +196,10 @@ def build_legend(model: PidModel, profile: Profile, number: str, sheet_no: int, 
 
     # Columns 2 and 3: symbols, then abbreviations and letters
     sids = used_symbols(model, connectors)
+    if profile.policy.get("single_border_sis"):
+        sids = ["instruments/bubble-sis-single" if x == "instruments/bubble-sis" else x for x in sids]
+    if profile.policy.get("blind_style") == "stem":
+        sids = [x + "-stem" if x == "fittings/spectacle-blind" else x for x in sids]
     col = 1
     c = cols[col]
     c.heading("SYMBOLS")
@@ -216,6 +222,8 @@ def build_legend(model: PidModel, profile: Profile, number: str, sheet_no: int, 
     items = [it for ln in model.lines for it in ln.items] + [it for e in model.equipment for n in e.nozzles for it in n.items]
     pos = sorted({it.position for it in items if it.position})
     fails = sorted({it.fail for it in items if it.fail})
+    used_letters = sorted({x for it in items for x in it.letters})
+    letter_text = profile.policy.get("valve_letters", {})
     first, succ = set(), set()
     tags = [i.tag for i in model.instruments] + [it.tag for it in items if it.tag and it.kind != "restriction_orifice"]
     for t in tags:
@@ -234,6 +242,8 @@ def build_legend(model: PidModel, profile: Profile, number: str, sheet_no: int, 
             c.row(k, POSITIONS[k], key_w=80)
         for k in fails:
             c.row(k, FAILS[k], key_w=80)
+        for k in used_letters:
+            c.row(k, letter_text.get(k, "?"), key_w=80, size=12)
         for k, v in OTHER.items():
             c.row(k, v, key_w=80)
         c.heading("INSTRUMENT LETTERS")

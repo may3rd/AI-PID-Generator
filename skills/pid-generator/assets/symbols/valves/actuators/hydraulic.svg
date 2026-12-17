@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 22" width="48" height="22"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="1.6"
+     data-symbol="valves/actuators/hydraulic"
+     data-anchor-stem="24,20" data-anchor-signal="33,10">
+  <title>Hydraulic actuator</title>
+  <desc>Box on the stem with an H. A hydraulic operator, drawn only when the valve is not hand operated.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <line x1="24" y1="20" x2="24" y2="16"/>
+  <rect x="15" y="4" width="18" height="12" class="pid-bg" fill="#ffffff"/>
+  <text x="24" y="13" font-size="9.5" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="currentColor" stroke="none">H</text>
+</svg>

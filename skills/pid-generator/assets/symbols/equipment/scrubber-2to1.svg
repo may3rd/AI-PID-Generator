@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 196" width="96" height="196"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="2.2"
+     data-symbol="equipment/scrubber-2to1"
+     data-anchor-gas-in="4,152" data-anchor-gas-out="48,4" data-anchor-liquid-in="92,44" data-anchor-liquid-out="48,192" data-shell="16,16,80,180">
+  <title>Scrubber</title>
+  <desc>A packed or spray column that washes a gas with a liquid. Show the liquid
+        circulation and its flow (low flow is the usual trip that lets gas through
+        unscrubbed), the sump level, the pressure drop across the packing, and the blowdown.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <path d="M16,32 A32,16 0 0 1 80,32 L80,164 A32,16 0 0 1 16,164 Z" class="pid-fill" fill="#f7f8fa" stroke-width="2.2"/>
+  <rect x="20" y="70" width="56" height="60" class="pid-bg" fill="#ffffff" stroke-width="1.2"/>
+  <path d="M20,70 L76,130 M76,70 L20,130" stroke-width="1" class="pid-aid"/>
+  <path d="M30,48 L66,48 M36,48 L32,56 M48,48 L48,56 M60,48 L64,56" stroke-width="1.2"/>
+  <g data-nozzle="gas-out">
+    <line x1="48" y1="16" x2="48" y2="4"/>
+    <line class="pid-flange" x1="43" y1="4" x2="53" y2="4" stroke-width="2"/>
+  </g>
+  <g data-nozzle="gas-in">
+    <line x1="16" y1="152" x2="4" y2="152"/>
+    <line class="pid-flange" x1="4" y1="147" x2="4" y2="157" stroke-width="2"/>
+  </g>
+  <g data-nozzle="liquid-in">
+    <line x1="80" y1="44" x2="92" y2="44"/>
+    <line class="pid-flange" x1="92" y1="39" x2="92" y2="49" stroke-width="2"/>
+  </g>
+  <g data-nozzle="liquid-out">
+    <line x1="48" y1="180" x2="48" y2="192"/>
+    <line class="pid-flange" x1="43" y1="192" x2="53" y2="192" stroke-width="2"/>
+  </g>
+</svg>

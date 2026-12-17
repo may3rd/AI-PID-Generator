@@ -199,7 +199,8 @@ def battery_limits(ctx: Context):
             path = [it for _, it in _path(ln)]
             if not any(is_block(it) for it in path):
                 yield "crosses the battery limit with no block valve", ctx.where(ln), (ln,)
-            if not any(it.kind == "blind" for it in path):
+            if not any(it.kind == "blind" for it in path) and \
+                    ln.service not in ctx.p.policy.get("bl_single_block_services", []):
                 yield "crosses the battery limit with no spectacle blind", ctx.where(ln), (ln,)
             if ctx.hazardous(ln) and not any(it.role in ("bleed", "drain") for it in ln.items):
                 yield "hazardous battery-limit line has no bleed or drain at the limit", ctx.where(ln), (ln,)
@@ -701,3 +702,4 @@ def utility_dbb(ctx: Context):
 
 
 from . import process  # noqa: E402,F401  (registers the process design rules)
+from . import gcep  # noqa: E402,F401  (registers the GCEP isolation rules)

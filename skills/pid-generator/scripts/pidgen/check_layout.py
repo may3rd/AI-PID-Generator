@@ -414,6 +414,10 @@ def find(svg_path, border=20.0):
             # margin is not touching the equipment, and reporting it pushes
             # instruments further away than they should be.
             ov = _overlap(a["body"], b["body"])
+            ids = {a["id"], b["id"]}
+            if ov and min(ov) <= 20 and any(i.startswith("fittings/spectacle-blind") for i in ids) \
+                    and any(i.startswith("valves/bodies/") for i in ids):
+                ov = None                       # a blind bolted up against its gate valve, flange to flange
             if ov:
                 findings.append(
                     f"symbols overlap: {a['id']} and {b['id']} "

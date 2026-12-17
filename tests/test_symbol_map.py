@@ -42,7 +42,7 @@ def test_control_valve_gets_an_actuator():
 
 def test_unknown_type_raises():
     with pytest.raises(UnmappedItem):
-        symbol_for(Item(kind="valve", type="sluice"))
+        symbol_for(Item(kind="valve", type="gizmo"))
 
 
 def test_balloons():
@@ -53,9 +53,9 @@ def test_balloons():
 def test_unknown_type_is_a_model_finding():
     d = json.loads((EXAMPLES / "tk101" / "model.json").read_text(encoding="utf-8"))
     d = copy.deepcopy(d)
-    d["lines"][0]["items"][1]["type"] = "sluice"   # XV-103 on line 1001
+    d["lines"][0]["items"][1]["type"] = "gizmo"   # XV-103 on line 1001
     got = [f for f in run(PidModel.model_validate(d)) if f.rule == "MODEL"]
-    assert any("sluice" in f.message for f in got)
+    assert any("gizmo" in f.message for f in got)
 
 
 def test_every_equipment_kind_has_a_default_symbol():

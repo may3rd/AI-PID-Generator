@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="1.6"
+     data-symbol="fittings/minor-equipment"
+     data-anchor-inlet="4,32" data-anchor-outlet="44,32">
+  <title>Minor equipment</title>
+  <desc>Oval on the line for a small item that is not an instrument and has no symbol of its own. Name it with a tag on the sheet.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <line x1="4" y1="32" x2="9" y2="32"/>
+  <line x1="39" y1="32" x2="44" y2="32"/>
+  <ellipse cx="24" cy="32" rx="15" ry="10" class="pid-bg" fill="#ffffff"/>
+</svg>

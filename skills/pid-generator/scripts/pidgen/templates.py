@@ -503,6 +503,7 @@ class PumpSet(_P):
     source_block: bool = Field(True, description="Block valve at the source end of the suction header")
     strainer: Optional[Literal["temporary", "y", "basket"]] = Field(None, description="Default: temporary for "
                                                                     "centrifugal, Y for PD")
+    blind: Optional[Literal["spectacle", "spade", "spacer"]] = Field(None, description="Blind on each pump's suction and discharge, between the block valve and the pump")
     check: str = "swing"
     gauges: Optional[list[str]] = Field(None, description="Discharge PI tags, one per pump; default PI-<pump number>")
     min_flow: Optional[MinFlow] = None
@@ -561,7 +562,10 @@ def pump_set(ctx: _Ctx, a: PumpSet):
                     items=items + _items_or_calls(d.items if d else [], o), origin=o)
 
     def suction_tail():
-        tail = [_valve(ctx, a.suction.size, origin=o), Item(kind="strainer", type=strainer, origin=o)]
+        tail = [_valve(ctx, a.suction.size, origin=o)]
+        if a.blind:
+            tail.append(Item(kind="blind", type=a.blind, position="NO", origin=o))
+        tail.append(Item(kind="strainer", type=strainer, origin=o))
         if s_noz != a.suction.size:
             tail.append(Item(kind="reducer", type="eccentric", size=s_noz, origin=o))
         return tail
@@ -586,6 +590,8 @@ def pump_set(ctx: _Ctx, a: PumpSet):
                 spec=a.discharge.spec, fluid=a.discharge.fluid or fluid, **{"from": f"tee:{rt}"}, to=to,
                 sheet=a.sheet, origin=o, layout=lay,
                 items=[Item(kind="psv", tag=reliefs[k], set_pressure_barg=r.get("set_pressure_barg"), origin=o)]))
+        if a.blind:
+            head.append(Item(kind="blind", type=a.blind, position="NO", origin=o))
         head.append(_valve(ctx, a.discharge.size, origin=o))
         return head
 

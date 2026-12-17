@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 58" width="48" height="58"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="1.6"
+     data-symbol="fittings/strainer-t"
+     data-anchor-inlet="4,32" data-anchor-outlet="44,32" data-anchor-drain="24,54">
+  <title>T-type strainer</title>
+  <desc>Tee-pattern pot on the line with the screen across the branch leg. Cleaned through the leg's blind end.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <line x1="4" y1="32" x2="14" y2="32"/>
+  <line x1="34" y1="32" x2="44" y2="32"/>
+  <path d="M14,24 L34,24 L34,40 L28,40 L28,54 L20,54 L20,40 L14,40 Z" class="pid-bg" fill="#ffffff"/>
+  <line x1="20" y1="44" x2="28" y2="44" stroke-width="1.1" stroke-dasharray="2,1.6"/>
+</svg>

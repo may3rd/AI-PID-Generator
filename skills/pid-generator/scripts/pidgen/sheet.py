@@ -27,7 +27,7 @@ from .draw import BLUE, CYAN, EQ, GREEN, INK, PID, RUST, SIG, SUB, esc, text_wid
 from .isa import parse_isa_tag
 from .model import PUMP_KINDS, VESSEL_KINDS, Equipment, Item, Line, PidModel
 from .profile import Profile, format_size
-from .symbol_map import END_CLOSURES, SHEET, UnmappedItem, VALVE_BODIES, balloon_for, symbol_for
+from .symbol_map import END_CLOSURES, LEGEND_BODIES, SHEET, UnmappedItem, VALVE_BODIES, balloon_for, symbol_for
 
 VEC = {"left": (-1.0, 0.0), "right": (1.0, 0.0), "up": (0.0, -1.0), "down": (0.0, 1.0)}
 OPP = {"left": "right", "right": "left", "up": "down", "down": "up"}
@@ -214,6 +214,12 @@ class Placed:
     ports: dict = field(default_factory=dict)
 
 
+FORCE_GATE = {"valves/bodies/" + b for b in ("ball", "plug", "butterfly", "knife-gate", "diaphragm", "pinch")}
+HEADS_2TO1 = {"equipment/vessel-horizontal": "equipment/vessel-horizontal-2to1",
+              "equipment/drum-knockout-boot": "equipment/drum-knockout-boot-2to1",
+              "equipment/scrubber": "equipment/scrubber-2to1"}
+
+
 class SheetBuilder:
     def __init__(self, model: PidModel, profile: Profile, sheet_number: Optional[str] = None,
                  sheet_no: int = 1, sheet_count: int = 1, connectors=()):
@@ -230,6 +236,7 @@ class SheetBuilder:
         self.issues: list[str] = []
         self.ports: dict[tuple[str, str], symbols.Port] = {}     # (equipment, nozzle) -> port
         self.eq_box: dict[str, tuple] = {}
+        self.eq_shell: dict[str, tuple] = {}
         #: the visible wall of each piece of equipment, in sheet units
         self.eq_outline: dict[str, list] = {}
         self.eq_signal: dict[str, "symbols.Port"] = {}
@@ -294,6 +301,10 @@ class SheetBuilder:
 
     def _equipment(self, e: Equipment, i: int):
         sid = e.symbol or DEFAULT_SYMBOL.get(e.kind)
+        if self.p.policy.get("legend_heads") and sid in HEADS_2TO1:
+            sid = HEADS_2TO1[sid]
+        symbols.PAIR_FLANGES = bool(self.p.policy.get("flange_pair"))
+        symbols.PAIR_SKIP = {n for t, n in self._blind_nozzles() if t == e.tag}
         if e.at:
             c = e.at
         elif e.slot:
@@ -322,6 +333,7 @@ class SheetBuilder:
             anc = self.d.symbol(sid, box=box)
             self.d.add("</g>")
             shell = anc.get("shell") or box
+            self.eq_shell[e.tag] = shell
             if "signal" in anc:
                 # A machine's own control point (a fan motor, a pump's stroke adjuster): signals land here.
                 self.eq_signal[e.tag] = anc["signal"]
@@ -396,7 +408,18 @@ class SheetBuilder:
             lx, ly, anchor = end[0] + 9, end[1] - 7, "start"
         else:
             lx, ly, anchor = (surf[0] + end[0]) / 2, (surf[1] + end[1]) / 2 + (20 if t[1] > 0 else -18), "middle"
-        neck = f'<line x1="{surf[0]:.1f}" y1="{surf[1]:.1f}" x2="{end[0]:.1f}" y2="{end[1]:.1f}" stroke="{EQ}" stroke-width="1.6"/>'
+        pair = ""
+        stub_end = end
+        if entry is None and self.p.policy.get("flange_pair") and (tag, nid) not in self._blind_nozzles():
+            # facing flange pair -| |-: the stub stops at the inner face, the line starts at the outer one
+            stub_end = (end[0] - n[0] * 7, end[1] - n[1] * 7)
+            pair = (f'<line x1="{stub_end[0] - t[0] * 7:.1f}" y1="{stub_end[1] - t[1] * 7:.1f}" '
+                    f'x2="{stub_end[0] + t[0] * 7:.1f}" y2="{stub_end[1] + t[1] * 7:.1f}" stroke="{EQ}" stroke-width="2.4"/>')
+        if pair:
+            lx, ly = lx - n[0] * 7, ly - n[1] * 7   # label rides with the inner flange face
+        elif entry is None and (tag, nid) in self._blind_nozzles() and side in ("up", "down"):
+            lx, anchor = end[0] - 26, "end"         # the blind stem takes the other side; clear of its frame
+        neck = f'<line x1="{surf[0]:.1f}" y1="{surf[1]:.1f}" x2="{stub_end[0]:.1f}" y2="{stub_end[1]:.1f}" stroke="{EQ}" stroke-width="1.6"/>' + pair
         if entry is not None:
             bend = (end[0], entry[1]) if side in ("up", "down") else (entry[0], end[1])
             # Leave a visible gap in any crossed stub, with no junction at the crossing.
@@ -620,6 +643,8 @@ class SheetBuilder:
                                        f"least {span + END_MARGIN + CORNER_MARGIN:.0f} into the pump; this one is "
                                        f"{last[1] - last[0]:.0f}", last[3])
             centers = self._spread(spans, usable, pins)
+            if self.p.policy.get("blind_attached"):
+                self._attach_blinds(entries, spans, centers, usable, ln, leg_no == 0, leg_no == len(legs) - 1, total)
             for (key, _, ref), s in zip(entries, centers):
                 if ref is None:
                     self.label_at[ln.seq] = (leg_no, s)
@@ -634,6 +659,58 @@ class SheetBuilder:
             out.append(Placed(it, psv_i, _polyline_len(legs[0]), inlet, VEC["up"], VEC["left"], 0,
                               {"xf": xf}))
         return sorted(out, key=lambda p: p.index)
+
+    #: Centre-to-centre distance of a gate valve and a spectacle blind sitting flange to flange:
+    #: half the valve body (20), half the blind (7) and a hairline between the flange faces.
+    ATTACH = 28.0
+
+    def _blind_nozzles(self):
+        """{(equipment tag, nozzle id)} whose nearest in-path item is a spectacle blind: it sits in the nozzle flange."""
+        if not hasattr(self, "_bn"):
+            self._bn = set()
+            if self.p.policy.get("blind_attached"):
+                tags = {e.tag for e in self.m.equipment}
+                for ln in self.m.lines:
+                    path = [it for it in ln.items if it.in_path]
+                    for ep, it in ((ln.from_, path[:1]), (ln.to, path[-1:])):
+                        t, _, n = ep.partition(":")
+                        if t in tags and it and it[0].kind == "blind":
+                            self._bn.add((t, n))
+        return self._bn
+
+    NOZZLE_BLIND = 9.0     # centre of a blind bolted into an equipment nozzle flange, from the nozzle end
+
+    def _attach_blinds(self, entries, spans, centers, usable, ln=None, first_leg=False, last_leg=False, total=0.0):
+        """Move each spectacle blind against its neighbouring gate valve, or into the nozzle flange of equipment."""
+        def run(s):
+            return next((r for r in usable if r[0] - 1e-6 <= s <= r[1] + 1e-6), None)
+        done = set()
+        tags = {e.tag for e in self.m.equipment}
+        path = [j for j, (_, _, r) in enumerate(entries) if r is not None and r[1].in_path]
+        if ln is not None and path:
+            for j, pos, ep, ok, o in ((path[-1], total - self.NOZZLE_BLIND, ln.to, last_leg, path[-1] - 1),
+                                      (path[0], self.NOZZLE_BLIND, ln.from_, first_leg, path[0] + 1)):
+                if (not ok or entries[j][2][1].kind != "blind" or ep.partition(":")[0] not in tags
+                        or (0 <= o < len(entries) and abs(pos - centers[o]) < spans[o] / 2 + 9)):
+                    continue
+                centers[j] = pos
+                done.add(j)
+        for j, (_, _, ref) in enumerate(entries):
+            if j in done or ref is None or ref[1].kind != "blind":
+                continue
+            near = [k for k in (j - 1, j + 1) if 0 <= k < len(entries) and entries[k][2] is not None
+                    and entries[k][2][1].kind == "valve" and entries[k][2][1].in_path]
+            if not near:
+                continue
+            k = min(near, key=lambda k: abs(centers[k] - centers[j]))
+            new = centers[k] + (self.ATTACH if centers[j] > centers[k] else -self.ATTACH)
+            o = 2 * j - k                                   # the neighbour on the far side of the blind
+            if 0 <= o < len(entries) and abs(new - centers[o]) < spans[o] / 2 + 9:
+                continue
+            r = run(centers[k])
+            if r is None or not (r[0] + 7 <= new <= r[1] - 7):
+                continue
+            centers[j] = new
 
     @staticmethod
     def _span(it: Item) -> float:
@@ -943,6 +1020,15 @@ class SheetBuilder:
 
     def _inline_markup(self, it: Item):
         body, act = symbol_for(it)
+        if not act and it.kind == "valve" and self.p.policy.get("gate_block_valves") and body in FORCE_GATE:
+            body = "valves/bodies/gate"
+        if body == "valves/bodies/globe" and self.p.policy.get("globe_ring"):
+            body = "valves/bodies/globe-ring"
+        if not act and self.p.policy.get("legend_bodies"):
+            body = LEGEND_BODIES.get(body, body)
+        if body == "fittings/spectacle-blind" and self.p.policy.get("blind_style") == "stem":
+            body = "fittings/spectacle-blind-stem" + {"spade": "-spade", "spacer": "-spacer"}.get(
+                it.type, "-nc" if it.position == "NC" else "")
         if act:
             return body, symbols.compose(body, act, at=(0, 0))
         return body, symbols.place(body, at=(0, 0))
@@ -965,10 +1051,13 @@ class SheetBuilder:
         dx, dy = o[0] - i[0], o[1] - i[1]
         u_s = (1.0 if dx >= 0 else -1.0, 0.0) if abs(dx) >= abs(dy) else (0.0, 1.0 if dy >= 0 else -1.0)
         v_s = _rot_cw(u_s)
+        if (it.kind == "reducer" and it.size and self.p.policy.get("legend_bodies")
+                and it.size > self._size_before(ln, pl)):
+            u_s = (-u_s[0], -u_s[1])  # expander: the symbol's large end goes downstream; v_s kept = mirror
         n = pl.n
         if abs(pl.f[0]) >= abs(pl.f[1]) and (
                 (it.kind == "reducer" and (it.type or "").startswith("eccentric"))
-                or (it.kind == "strainer" and it.type in (None, "y", "basket"))):
+                or (it.kind == "strainer" and it.type in (None, "y", "basket", "t"))):
             # A physical top or bottom: an eccentric reducer's flat side, a strainer's screen leg
             # hanging below the pipe. Never mirrored by layout.flip.
             n = (0.0, -1.0)
@@ -995,10 +1084,16 @@ class SheetBuilder:
         elif it.kind == "spec_break" and it.spec:
             prev = self._spec_before(ln, pl)
             self._item_text(pl, f"{prev} | {it.spec}", reach_n + 8, small=True)
-        elif it.kind == "strainer" and it.type == "temporary":
+        elif it.kind == "strainer" and it.type in ("temporary", "temporary-conical"):
             self._item_text(pl, "TEMP", 30, below=True, small=True)
         if it.position and it.kind == "valve":
             self._item_text(pl, it.position, 30, small=True, below=True)
+        if it.letters and it.kind == "valve":
+            self._item_text(pl, " ".join(it.letters), 42 if it.position else 30, small=True, below=True)
+        if (self.p.policy.get("valve_size_labels") and it.kind == "valve" and not it.tag
+                and (it.origin or "").startswith("cv_station:")):
+            off = 30 + 12 * bool(it.position) + 12 * bool(it.letters)
+            self._item_text(pl, f'{format_size(self._size_before(ln, pl))}"', off, small=True, below=True)
 
     def _beside_actuator(self, pl, lines, reach):
         """Text next to an actuator rather than over it: the signal arrives over the top."""
@@ -1264,6 +1359,13 @@ class SheetBuilder:
                       f'stroke="{EQ}" stroke-width="1.6"/>')
                 cur = self._small_valve(it.type or "gate", nxt, b, n_side, SIDE_SCALE)
             closure = END_CLOSURES.get(it.end or "")
+            if closure and it.end == "plug" and self.p.policy.get("plug_as_letter"):
+                # Real sheets: a plain valve on a stub, labelled with its size and P (plugged).
+                closure = None
+                lx, ly = cur[0] + b[0] * 14 + n_side[0] * 4, cur[1] + b[1] * 14 + n_side[1] * 4
+                d.add(f'<text x="{lx:.1f}" y="{ly + (4 if b[1] <= 0 else 8):.1f}" font-size="11" '
+                      f'text-anchor="{"start" if n_side[0] + b[0] >= 0 else "end"}" fill="{INK}">'
+                      f'{esc(format_size(it.size or 0.75))}"P</text>')
             if closure:
                 gap = 8.0 * SIDE_SCALE
                 nxt = (cur[0] + b[0] * gap, cur[1] + b[1] * gap)
@@ -1320,6 +1422,10 @@ class SheetBuilder:
 
     def _small_valve(self, body_type, P, b, n_side, scale):
         body, act = VALVE_BODIES.get(body_type, VALVE_BODIES["gate"])
+        if not act and self.p.policy.get("gate_block_valves") and body in FORCE_GATE:
+            body = "valves/bodies/gate"
+        if not act and self.p.policy.get("legend_bodies"):
+            body = LEGEND_BODIES.get(body, body)
         markup = symbols.compose(body, act, at=(0, 0)) if act else symbols.place(body, at=(0, 0))
         i, o = _through(body)
         span = math.hypot(o[0] - i[0], o[1] - i[1]) * scale
@@ -1377,6 +1483,8 @@ class SheetBuilder:
 
     def _balloon(self, inst, center, data_tap=None):
         sid = balloon_for(inst)
+        if sid == "instruments/bubble-sis" and self.p.policy.get("single_border_sis"):
+            sid = "instruments/bubble-sis-single"
         w, _ = symbols.size(sid)
         r_sym = 14.0 if w <= 30 else 18.0
         s = BALLOON_R / r_sym
@@ -1842,7 +1950,13 @@ class SheetBuilder:
             x0, y0, x1, y1 = self.eq_box[e.tag]
             cx = (x0 + x1) / 2
             inside = e.kind in ("vessel", "drum", "column", "reactor", "tank")
-            ty = (y0 + y1) / 2 + 8 if inside else y1 + 34
+            sh = self.eq_shell.get(e.tag)
+            if inside and sh and self.p.policy.get("center_equipment_tag"):
+                # the middle of the drawn shell, not of the symbol box (which includes the nozzle stubs)
+                cx = (sh[0] + sh[2]) / 2
+                ty = (sh[1] + sh[3]) / 2 + 8
+            else:
+                ty = (y0 + y1) / 2 + 8 if inside else y1 + 34
             if not inside:
                 # Below the shell, clear of the nozzles that leave it downwards.
                 half = text_width(e.tag, 22) / 2 + 24

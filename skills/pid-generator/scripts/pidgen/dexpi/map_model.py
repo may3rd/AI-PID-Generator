@@ -101,9 +101,10 @@ LOCAL_CLASSES = {
     "PipePlug": "Plant/Piping.PipeFitting",
     "SpecBreak": "Plant/Piping.PipeFitting",
 }
-LOCATION = {"field": "Field", "panel": "ControlPanel", "aux-panel": "ControlPanel",
+LOCATION = {"field": "Field", "panel": "ControlPanel", "aux-panel": "ControlPanel", "rack": "ControlPanel",
             "dcs": "CentralLocation", "plc": "CentralLocation", "sis": "CentralLocation"}
-FAIL = {"FO": "FailOpen", "FC": "FailClose", "FL": "FailRetainPosition"}
+FAIL = {"FO": "FailOpen", "FC": "FailClose", "FL": "FailRetainPosition", "FLC": "FailRetainPosition",
+        "FLO": "FailRetainPosition"}
 
 
 @dataclass

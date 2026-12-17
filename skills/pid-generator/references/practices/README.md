@@ -21,6 +21,7 @@ Claude reads the relevant files **before** writing or elaborating a model, and c
 | `columns.md` | COL | Column pressure control schemes, tray numbers, differential pressure, temperature profile, relief system |
 | `vessels.md` | VSL | Vortex breakers, drum elevation, compressor knock-out drums, water boots |
 | `exchangers.md` | HX | Both sides stated, kettle reboiler level, condensate pots, non-condensable vents, air coolers |
+| `gcep-isolation.md` | IS | GCEP-PDP-028 company isolation philosophy. Active only under the `gcme-gcep` profile (`policy.isolation_standard`) |
 
 The first ten files cover **piping and its accessories**. The last five cover **process
 design**: what each piece of equipment needs to be controlled, protected and operated. Process

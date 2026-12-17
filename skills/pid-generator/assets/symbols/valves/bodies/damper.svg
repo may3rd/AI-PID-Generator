@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="1.6"
+     data-symbol="valves/bodies/damper"
+     data-anchor-inlet="4,32" data-anchor-outlet="44,32" data-anchor-stem="24,20">
+  <title>Damper valve</title>
+  <desc>A louvre drawn as a hatched rectangle on the line. Duct and low-pressure gas flow control or isolation.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <line x1="4" y1="32" x2="16" y2="32"/>
+  <line x1="32" y1="32" x2="44" y2="32"/>
+  <rect x="16" y="20" width="16" height="24" class="pid-bg" fill="#ffffff"/>
+  <path d="M16,28 L24,20 M16,36 L32,20 M16,44 L32,28 M24,44 L32,36" stroke-width="1.2"/>
+</svg>

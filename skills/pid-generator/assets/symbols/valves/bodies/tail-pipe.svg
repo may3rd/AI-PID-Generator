@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 62" width="56" height="62"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="1.6"
+     data-symbol="valves/bodies/tail-pipe"
+     data-anchor-inlet="4,32" data-anchor-outlet="44,32" data-anchor-stem="24,20">
+  <title>Valve with tail pipe and open end</title>
+  <desc>Gate bowtie discharging through a short tail pipe that turns down and ends open, with an arrow for the discharge.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <path d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff"/>
+  <path d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff"/>
+  <line x1="44" y1="32" x2="52" y2="32"/>
+  <line x1="52" y1="32" x2="52" y2="50"/>
+  <path d="M52,60 L48,50 L56,50 Z" fill="currentColor" stroke="none"/>
+</svg>

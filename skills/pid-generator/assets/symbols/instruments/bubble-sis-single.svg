@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" width="38" height="38"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="1.5"
+     data-symbol="instruments/bubble-sis-single"
+     data-anchor-center="19,19" data-anchor-top="19,1" data-anchor-bottom="19,37" data-anchor-left="1,19" data-anchor-right="37,19">
+  <title>Instrument balloon, safety instrumented system (SIS), single border</title>
+  <desc>Diamond inscribed in one square. The single-border form of the SIS function for owners
+        whose standard allows no double border. Carries no text.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <rect x="1" y="1" width="36" height="36" class="pid-bg" fill="#ffffff"/>
+  <path d="M1,19 L19,1 L37,19 L19,37 Z"/>
+</svg>

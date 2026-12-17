@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" width="64" height="48"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="1.6"
+     data-symbol="instruments/meter-run"
+     data-anchor-inlet="4,32" data-anchor-outlet="60,32" data-anchor-connection="32,6" data-anchor-dir-connection="up">
+  <title>Prefabricated meter run</title>
+  <desc>Orifice plate between two flange pairs with straight pipe on both sides, supplied as one spool. Tap lead goes up from the plate.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <line x1="4" y1="32" x2="60" y2="32"/>
+  <line x1="18" y1="24" x2="18" y2="40"/>
+  <line x1="23" y1="24" x2="23" y2="40"/>
+  <line x1="41" y1="24" x2="41" y2="40"/>
+  <line x1="46" y1="24" x2="46" y2="40"/>
+  <line x1="32" y1="22" x2="32" y2="6" stroke-width="1.2"/>
+  <line x1="32" y1="24" x2="32" y2="40" stroke-width="2.6"/>
+</svg>

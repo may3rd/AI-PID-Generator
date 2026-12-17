@@ -238,6 +238,36 @@ def hide_nozzles(markup: str, keep) -> str:
                           markup)
 
 
+#: Set per build from the profile (policy flange_pair): draw each equipment nozzle flange as a
+#: facing pair, -| |-, with the stub stopping at the inner face.
+PAIR_FLANGES = False
+PAIR_SKIP: set = set()        # nozzle ids of the equipment being placed that carry a blind instead
+FLANGE_GAP = 4.0
+_FL_RE = re.compile(r'<line class="pid-flange" x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"([^>]*)/>')
+_ST_RE = re.compile(r'<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"\s*/>')
+
+
+def pair_flanges(markup: str) -> str:
+    def fix(m):
+        g = m.group(0)
+        if m.group(1) in PAIR_SKIP:
+            return g
+        fl, st = _FL_RE.search(g), _ST_RE.search(g)
+        if not (fl and st):
+            return g
+        x1, y1, x2, y2 = map(float, st.groups())
+        n = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        if n < 2 * FLANGE_GAP:
+            return g
+        dx, dy = -(x2 - x1) / n * FLANGE_GAP, -(y2 - y1) / n * FLANGE_GAP
+        a, b, c, d = (float(v) for v in fl.groups()[:4])
+        inner = (f'<line class="pid-flange" x1="{a+dx:g}" y1="{b+dy:g}" x2="{c+dx:g}" y2="{d+dy:g}"'
+                 f'{fl.group(5)}/>')
+        stub = f'<line x1="{x1:g}" y1="{y1:g}" x2="{x2+dx:g}" y2="{y2+dy:g}"/>'
+        return g.replace(st.group(0), stub).replace(fl.group(0), fl.group(0) + inner)
+    return _NOZZLE_RE.sub(fix, markup)
+
+
 def place(symbol_id: str, at=(0.0, 0.0), scale: float = 1.0,
           rotate: float = 0.0, about=None, gid: str | None = None,
           extra: str = "", keep_nozzles=None) -> str:
@@ -260,6 +290,8 @@ def place(symbol_id: str, at=(0.0, 0.0), scale: float = 1.0,
         t.append(f"scale({scale:g})")
     if keep_nozzles is not None:
         inner = hide_nozzles(inner, keep_nozzles)
+    if PAIR_FLANGES:
+        inner = pair_flanges(inner)
     idattr = f' id="{gid}"' if gid else ""
     ex = f" {extra}" if extra else ""
     return (f'<g{idattr} transform="{" ".join(t)}" '

@@ -74,13 +74,15 @@ ItemKind = Literal[
     "valve", "check_valve", "control_valve", "psv", "rupture_disc", "reducer", "spec_break",
     "strainer", "steam_trap", "blind", "tap", "thermowell", "flow_element", "sight_glass",
     "restriction_orifice", "tee", "cap", "plug", "hose_connection", "flame_arrester",
-    "expansion_joint", "static_mixer", "desuperheater", "silencer", "rotary_valve", "other",
+    "expansion_joint", "static_mixer", "desuperheater", "silencer", "rotary_valve",
+    "pulsation_dampener", "isolation_kit", "vortex_breaker", "calibration_pot", "minor_equipment", "free_drain", "other",
 ]
 Role = Literal["block", "bypass", "throttle", "bleed", "drain", "vent", "test", "root", "sample"]
 Position = Literal["NO", "NC", "LO", "LC", "CSO", "CSC"]
-Fail = Literal["FO", "FC", "FL", "FI"]
-End = Literal["plug", "cap", "blind", "closed", "open", "hub", "sample"]
-Location = Literal["field", "panel", "aux-panel", "dcs", "plc", "sis"]
+Fail = Literal["FO", "FC", "FL", "FLC", "FLO", "FI"]
+Operator = Literal["motor", "hydraulic", "solenoid", "solenoid-reset"]
+End = Literal["plug", "cap", "blind", "closed", "open", "hub", "sample", "hood"]
+Location = Literal["field", "panel", "aux-panel", "rack", "dcs", "plc", "sis"]
 EquipmentKind = Literal[
     "vessel", "drum", "column", "reactor", "tank", "exchanger", "reboiler", "condenser",
     "air-cooler", "pump-centrifugal", "pump-pd", "compressor", "blower", "filter", "heater",
@@ -152,12 +154,18 @@ class Item(_M):
                     "three-way, dbb, arc); check valve (swing, lift, piston, ball, dual-plate, nozzle, stop-check); "
                     "reducer (concentric, eccentric); strainer (temporary, y, basket); "
                     "blind (spectacle, spade, spacer, blind-flange); flow element (orifice, magnetic, coriolis, vortex, venturi, ultrasonic, turbine, thermal); "
-                    "trap (ft, ib, td, thermostatic). The full list is pidgen/symbol_map.py")
+                    "trap (ft, ib, td, thermostatic); strainer also t, conical, temporary-conical; "
+                    "flow element also pitot, meter-run. The full list is pidgen/symbol_map.py")
     role: Optional[Role] = None
     size: Optional[float] = Field(None, description="Inches. For a reducer: the size after it, in flow direction")
     spec: Optional[str] = Field(None, description="For a spec_break: the piping class after the break")
     position: Optional[Position] = None
     fail: Optional[Fail] = None
+    operator: Optional[Operator] = Field(None, description="Valve operator drawn on a block valve that is not hand operated: "
+                                         "motor (MOV), hydraulic, solenoid, solenoid-reset (with manual reset)")
+    letters: list[str] = Field([], description="Valve designation letters printed beside the valve (trim, material, "
+                               "operator: M, SS, MN5, GO ...). Position and fail codes go in their own fields. "
+                               "The accepted codes are the profile policy valve_letters")
     sis: bool = False
     root: Optional[str] = Field(None, description="For a tap: the root valve body, e.g. gate, ball, needle")
     second_tap: bool = Field(False, description="For a tap: the second impulse connection of a differential "
@@ -270,6 +278,7 @@ class Line(_M):
 class Instrument(_M):
     tag: str
     location: Location = "dcs"
+    dual: bool = Field(False, description="One device with two functions or services: two touching balloons")
     sis: bool = False
     service: Optional[str] = None
     alarms: list[str] = Field([], description="e.g. ['H', 'HH', 'L']")

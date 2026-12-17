@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="1.6"
+     data-symbol="fittings/strainer-conical-temporary"
+     data-anchor-inlet="4,32" data-anchor-outlet="44,32">
+  <title>Temporary conical strainer</title>
+  <desc>Conical strainer with the cone pointing upstream, for start-up only. Removed after the line is flushed. Mark it TEMP on the sheet.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <line x1="4" y1="32" x2="14" y2="32"/>
+  <line x1="38" y1="32" x2="44" y2="32"/>
+  <line x1="14" y1="23" x2="14" y2="41"/>
+  <line x1="38" y1="23" x2="38" y2="41"/>
+  <path d="M38,24 L18,28 L18,36 L38,40 Z" class="pid-bg" fill="#ffffff"/>
+  <line x1="14" y1="32" x2="38" y2="32"/>
+</svg>

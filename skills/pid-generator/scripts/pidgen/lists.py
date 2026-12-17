@@ -131,7 +131,7 @@ def instrument_index(model: PidModel, inst_sheet) -> Table:
 
 
 def valve_list(model: PidModel, line_sheets) -> Table:
-    head = ["Tag or id", "Kind", "Body / type", "Size (in)", "Role", "Normal position", "Fail position", "SIS",
+    head = ["Tag or id", "Kind", "Body / type", "Size (in)", "Role", "Normal position", "Fail position", "Operator", "Letters", "SIS",
             "On", "Origin", "Sheet"]
     rows = []
 
@@ -140,10 +140,11 @@ def valve_list(model: PidModel, line_sheets) -> Table:
         sz = it.size if it.size else (size if it.in_path else None)
         if it.kind != "tap":
             rows.append([ident, it.kind.replace("_", " "), it.type or "", format_size(sz) if sz else "",
-                         it.role or "", it.position or "", it.fail or "", "yes" if it.sis else "", where,
+                         it.role or "", it.position or "", it.fail or "", it.operator or "", " ".join(it.letters),
+                         "yes" if it.sis else "", where,
                          it.origin or "", sheet])
         elif it.root:
-            rows.append([f"{it.tag} root", "valve", it.root, "", "root", "", "", "", where, it.origin or "", sheet])
+            rows.append([f"{it.tag} root", "valve", it.root, "", "root", "", "", "", "", "", where, it.origin or "", sheet])
 
     for ln in model.lines:
         sheet = ", ".join(line_sheets.get(ln.seq, []))

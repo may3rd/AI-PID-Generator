@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 104" width="168" height="104"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="2.2"
+     data-symbol="equipment/drum-knockout-boot-2to1"
+     data-anchor-inlet="36,4" data-anchor-vapour-out="132,4" data-anchor-drain="84,100" data-anchor-side="164,40" data-shell="16,16,152,88">
+  <title>Knock-out drum with boot</title>
+  <desc>Horizontal drum that drops liquid out of a gas stream. Small amounts of water or
+        heavy liquid collect in the boot, which carries the interface level instrument and
+        the drain. Size the liquid hold-up for the slug it must catch; a high-high level
+        trips the machine or flare it protects.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <path d="M36,16 L132,16 A12,24 0 0 1 132,64 L36,64 A12,24 0 0 1 36,16 Z" class="pid-fill" fill="#f7f8fa" stroke-width="2.2"/>
+  <rect x="72" y="64" width="24" height="24" class="pid-fill" fill="#f7f8fa" stroke-width="2.2"/>
+  <g data-nozzle="inlet">
+    <line x1="36" y1="16" x2="36" y2="4"/>
+    <line class="pid-flange" x1="31" y1="4" x2="41" y2="4" stroke-width="2"/>
+  </g>
+  <g data-nozzle="vapour-out">
+    <line x1="132" y1="16" x2="132" y2="4"/>
+    <line class="pid-flange" x1="127" y1="4" x2="137" y2="4" stroke-width="2"/>
+  </g>
+  <g data-nozzle="drain">
+    <line x1="84" y1="88" x2="84" y2="100"/>
+    <line class="pid-flange" x1="79" y1="100" x2="89" y2="100" stroke-width="2"/>
+  </g>
+  <g data-nozzle="side">
+    <line x1="144" y1="40" x2="164" y2="40"/>
+    <line class="pid-flange" x1="164" y1="35" x2="164" y2="45" stroke-width="2"/>
+  </g>
+</svg>

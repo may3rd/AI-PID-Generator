@@ -20,6 +20,7 @@ from .model import Instrument, Item
 VALVE_BODIES = {
     "gate": ("valves/bodies/gate", None),
     "globe": ("valves/bodies/globe", None),
+    "globe-ring": ("valves/bodies/globe-ring", None),  # policy globe_ring swaps it in for globe
     "ball": ("valves/bodies/ball", None),
     "butterfly": ("valves/bodies/butterfly", None),
     "plug": ("valves/bodies/plug", None),
@@ -33,7 +34,27 @@ VALVE_BODIES = {
     "arc": ("valves/bodies/globe", None),  # automatic recirculation valve: self-acting
     # Self-contained regulator (PCV): senses the process itself, no signal, no fail position.
     "regulator": ("valves/regulator-self-contained", None),
+    "regulator-integral": ("valves/regulator-integral", None),
+    "regulator-external": ("valves/regulator-external", None),
+    # Pilot-operated: the pilot (P) senses the process itself. Single outlet, remote pick-up, dual outlet.
+    "pilot": ("valves/pilot", None), "pilot-remote": ("valves/pilot-remote", None), "pilot-dual": ("valves/pilot-dual", None),
+    "sluice": ("valves/bodies/sluice", None), "four-way": ("valves/bodies/four-way", None),
+    "metering-cock": ("valves/bodies/metering-cock", None), "flow-control": ("valves/bodies/flow-control", None),
+    "blowdown-continuous": ("valves/bodies/blowdown-continuous", None),
+    "blowdown-intermittent": ("valves/bodies/blowdown-intermittent", None),
+    "damper": ("valves/bodies/damper", None), "foot": ("valves/bodies/foot", None),
+    "gate-bleed": ("valves/bodies/gate-bleed", None), "blind-flanged": ("valves/bodies/blind-flanged", None),
+    "tail-pipe": ("valves/bodies/tail-pipe", None),
 }
+
+#: Legend-sheet drawings of these bodies, swapped in by profile policy legend_bodies (manual, no actuator).
+LEGEND_BODIES = {b: b + "-legend" for b in (
+    "valves/bodies/ball", "valves/bodies/plug", "valves/bodies/needle", "valves/bodies/butterfly")}
+LEGEND_BODIES.update({"valves/check": "valves/check-legend", "valves/stop-check": "valves/stop-check-legend"})
+
+#: Operator drawn on a block valve (Item.operator). A manual valve has none.
+OPERATORS = {"motor": "valves/actuators/motor", "hydraulic": "valves/actuators/hydraulic",
+             "solenoid": "valves/actuators/solenoid", "solenoid-reset": "valves/actuators/solenoid-reset"}
 DEFAULT_VALVE = "gate"
 
 CONTROL_ACTUATOR = "valves/actuators/diaphragm"
@@ -52,7 +73,9 @@ BY_KIND_TYPE = {
     "reducer": {"concentric": "fittings/reducer-concentric", "eccentric": "fittings/reducer-eccentric",
                 "eccentric-fob": "fittings/reducer-eccentric-fob", None: "fittings/reducer-concentric"},
     "strainer": {"y": "fittings/strainer", "basket": "fittings/strainer-basket",
-                 "temporary": "fittings/strainer-temporary", None: "fittings/strainer"},
+                 "temporary": "fittings/strainer-temporary", None: "fittings/strainer",
+                 "t": "fittings/strainer-t", "conical": "fittings/strainer-conical",
+                 "temporary-conical": "fittings/strainer-conical-temporary"},
     "blind": {"spectacle": "fittings/spectacle-blind", "spade": "fittings/spectacle-blind",
               "spacer": "fittings/spectacle-blind", "blind-flange": "fittings/blind-flange",
               None: "fittings/spectacle-blind"},
@@ -60,6 +83,7 @@ BY_KIND_TYPE = {
                      "coriolis": "instruments/flowmeter-coriolis", "vortex": "instruments/flowmeter-vortex",
                      "venturi": "instruments/flowmeter-venturi", "ultrasonic": "instruments/flowmeter-ultrasonic",
                      "turbine": "instruments/flowmeter-turbine", "thermal": "instruments/flowmeter-thermal",
+                     "pitot": "instruments/flowmeter-pitot", "meter-run": "instruments/meter-run",
                      None: "instruments/orifice-plate"},
     "steam_trap": {"ft": "fittings/steam-trap", "ib": "fittings/steam-trap", "td": "fittings/steam-trap",
                    "thermostatic": "fittings/steam-trap", None: "fittings/steam-trap"},
@@ -80,6 +104,12 @@ BY_KIND = {
     "desuperheater": "fittings/desuperheater",
     "silencer": "fittings/silencer",
     "rotary_valve": "fittings/rotary-valve",
+    "pulsation_dampener": "fittings/pulsation-dampener",
+    "isolation_kit": "fittings/isolation-kit",
+    "vortex_breaker": "fittings/vortex-breaker",
+    "calibration_pot": "fittings/calibration-pot",
+    "minor_equipment": "fittings/minor-equipment",
+    "free_drain": "fittings/free-drain",
 }
 
 #: Kinds drawn as something other than a library symbol on the line.
@@ -87,12 +117,14 @@ NOT_A_SYMBOL = {"tee": "junction on the line", "tap": "instrument balloon on a l
 
 #: How a vent, drain or bleed valve's open end is closed.
 END_CLOSURES = {"plug": "fittings/plug", "cap": "fittings/cap", "blind": "fittings/blind-flange",
-                "hub": "fittings/drain-funnel", "sample": "fittings/sample-point", "closed": None, "open": None}
+                "hub": "fittings/drain-funnel", "sample": "fittings/sample-point", "closed": None, "open": None,
+                "hood": "fittings/weather-hood"}
 
 BALLOONS = {
     "field": "instruments/bubble-field",
     "panel": "instruments/bubble-panel",
     "aux-panel": "instruments/bubble-aux-panel",
+    "rack": "instruments/bubble-rack",
     "dcs": "instruments/bubble-dcs",
     "plc": "instruments/bubble-plc",
     "sis": "instruments/bubble-sis",
@@ -124,7 +156,8 @@ def symbol_for(item: Item) -> tuple[Optional[str], Optional[str]]:
     if k == "valve":
         if (t or DEFAULT_VALVE) not in VALVE_BODIES:
             raise UnmappedItem(f"no symbol for valve type '{t}'; known: {sorted(VALVE_BODIES)}")
-        return VALVE_BODIES[t or DEFAULT_VALVE]
+        body, act = VALVE_BODIES[t or DEFAULT_VALVE]
+        return body, (OPERATORS[item.operator] if item.operator else act)
     if k == "control_valve":
         body = t or "globe"
         if body not in VALVE_BODIES or VALVE_BODIES[body][0].startswith("valves/dbb"):
@@ -147,6 +180,8 @@ def symbol_for(item: Item) -> tuple[Optional[str], Optional[str]]:
 def balloon_for(instrument: Instrument) -> str:
     if instrument.sis:
         return BALLOONS["sis"]
+    if instrument.dual:
+        return "instruments/bubble-dual"
     return BALLOONS[instrument.location]
 
 
@@ -154,6 +189,8 @@ def all_symbol_ids() -> set[str]:
     """Every symbol id this map can produce, for the library test."""
     ids = set(BY_KIND.values()) | set(CHECK_VALVES.values()) | set(BALLOONS.values()) | set(SHEET.values())
     ids |= {v for v in END_CLOSURES.values() if v}
+    ids |= set(OPERATORS.values())
+    ids.add("instruments/bubble-dual")
     for body, act in VALVE_BODIES.values():
         ids.add(body)
         if act:

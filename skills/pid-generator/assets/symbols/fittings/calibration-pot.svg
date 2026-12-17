@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="1.6"
+     data-symbol="fittings/calibration-pot"
+     data-anchor-inlet="4,32" data-anchor-outlet="44,32">
+  <title>Calibration pot</title>
+  <desc>Tall box with a smaller box inside, on the line. A calibrated volume for proving a meter or checking a pump's output.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <line x1="4" y1="32" x2="18" y2="32"/>
+  <line x1="30" y1="32" x2="44" y2="32"/>
+  <rect x="18" y="6" width="12" height="40" class="pid-bg" fill="#ffffff"/>
+  <rect x="21" y="12" width="6" height="28" stroke-width="1.2"/>
+</svg>
