@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" width="180" height="150"
+     color="#343a46" fill="none" stroke="currentColor" stroke-width="2.2"
+     data-symbol="equipment/deaerator-2to1"
+     data-anchor-tray-steam-entry="84,56" data-anchor-vent="64,0" data-anchor-outlet="112,142"
+     data-shell="25,12,165,126" data-liquid-level="86">
+  <title>Deaerator: tray heater section on a horizontal storage tank</title>
+  <desc>Pressurised tray or spray deaerator. Condensate, makeup water and treated returns enter
+        the heater section at the top of the dome and fall over trays against rising steam,
+        which strips oxygen and carbon dioxide out through the vent. The storage tank below
+        holds the feedwater for the boiler feed pumps. Steam enters low on the dome or through
+        a sparger in the storage; the vent leaves the top of the dome through an orifice. The
+        storage carries the level, the pressure relief and the pump suctions.</desc>
+  <style>
+    /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
+       supplies one copy for the whole drawing. */
+    .pid-bg     { fill: #ffffff; }
+    .pid-fill   { fill: #f7f8fa; }
+    .pid-aid    { opacity: 0.7; }
+    .pid-flange { stroke: currentColor; }
+  </style>
+
+  <path d="M40,64 L150,64 A15.5,31 0 0 1 150,126 L40,126 A15.5,31 0 0 1 40,64 Z" class="pid-fill" fill="#f7f8fa"/>
+  <path d="M44,64 L44,22 A20,10 0 0 1 84,22 L84,64" class="pid-fill" fill="#f7f8fa"/>
+  <g stroke-width="0.9" stroke-dasharray="5,4" class="pid-aid">
+    <line x1="40" y1="86" x2="150" y2="86"/>
+  </g>
+  <g stroke-width="1.2">
+    <line x1="44" y1="30" x2="72" y2="30"/>
+    <line x1="56" y1="38" x2="84" y2="38"/>
+    <line x1="44" y1="46" x2="72" y2="46"/>
+    <line x1="56" y1="54" x2="84" y2="54"/>
+  </g>
+  <g data-nozzle="vent">
+    <line x1="64" y1="12" x2="64" y2="0"/>
+    <line class="pid-flange" x1="59" y1="0" x2="69" y2="0" stroke-width="2.2"/>
+  </g>
+  <g data-nozzle="outlet">
+    <line x1="112" y1="126" x2="112" y2="142"/>
+    <line class="pid-flange" x1="107" y1="142" x2="117" y2="142" stroke-width="2.2"/>
+  </g>
+</svg>

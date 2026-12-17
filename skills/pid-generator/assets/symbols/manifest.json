@@ -2,7 +2,7 @@
   "name": "pid-generator symbols",
   "version": "1.1.0",
   "license": "CC0-1.0",
-  "count": 178,
+  "count": 181,
   "frame": {
     "valve_process_line_y": 32,
     "valve_faces_x": [
@@ -370,6 +370,29 @@
     {
       "id": "equipment/deaerator",
       "file": "equipment/deaerator.svg",
+      "category": "equipment",
+      "size": [
+        180.0,
+        150.0
+      ],
+      "anchors": {
+        "outlet": [
+          112.0,
+          142.0
+        ],
+        "tray-steam-entry": [
+          84.0,
+          56.0
+        ],
+        "vent": [
+          64.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "equipment/deaerator-2to1",
+      "file": "equipment/deaerator-2to1.svg",
       "category": "equipment",
       "size": [
         180.0,
@@ -924,8 +947,66 @@
       }
     },
     {
+      "id": "equipment/reactor-jacketed-2to1",
+      "file": "equipment/reactor-jacketed-2to1.svg",
+      "category": "equipment",
+      "size": [
+        108.0,
+        158.0
+      ],
+      "anchors": {
+        "bottom": [
+          56.0,
+          152.0
+        ],
+        "jacket-in": [
+          100.0,
+          118.0
+        ],
+        "jacket-out": [
+          100.0,
+          60.0
+        ],
+        "top": [
+          40.0,
+          32.0
+        ]
+      }
+    },
+    {
       "id": "equipment/reboiler-kettle",
       "file": "equipment/reboiler-kettle.svg",
+      "category": "equipment",
+      "size": [
+        124.0,
+        96.0
+      ],
+      "anchors": {
+        "bottoms": [
+          100.0,
+          90.0
+        ],
+        "condensate-out": [
+          4.0,
+          64.0
+        ],
+        "feed": [
+          40.0,
+          90.0
+        ],
+        "steam-in": [
+          4.0,
+          48.0
+        ],
+        "vapour-out": [
+          52.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "id": "equipment/reboiler-kettle-2to1",
+      "file": "equipment/reboiler-kettle-2to1.svg",
       "category": "equipment",
       "size": [
         124.0,

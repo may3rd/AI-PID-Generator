@@ -217,7 +217,10 @@ class Placed:
 FORCE_GATE = {"valves/bodies/" + b for b in ("ball", "plug", "butterfly", "knife-gate", "diaphragm", "pinch")}
 HEADS_2TO1 = {"equipment/vessel-horizontal": "equipment/vessel-horizontal-2to1",
               "equipment/drum-knockout-boot": "equipment/drum-knockout-boot-2to1",
-              "equipment/scrubber": "equipment/scrubber-2to1"}
+              "equipment/scrubber": "equipment/scrubber-2to1",
+              "equipment/reactor-jacketed": "equipment/reactor-jacketed-2to1",
+              "equipment/deaerator": "equipment/deaerator-2to1",
+              "equipment/reboiler-kettle": "equipment/reboiler-kettle-2to1"}
 
 
 class SheetBuilder:
