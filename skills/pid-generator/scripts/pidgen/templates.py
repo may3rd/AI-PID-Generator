@@ -233,8 +233,8 @@ def cv_station(ctx: _Ctx, run: Run, a: CVStation):
         items.append(Item(kind="tee", id=td, origin=o))
         size = a.bypass_size or line_size
         extra.append(Line(seq=ctx.seq(a.bypass_seq, ln.seq), size=size, service=ln.service, spec=ln.spec,
-                          insulation=ln.insulation, fluid=ln.fluid, **{"from": f"tee:{tu}"}, to=f"tee:{td}",
-                          sheet=ln.sheet, layout=a.bypass_layout or LineLayout(), origin=o,
+                          area=ln.area, insulation=ln.insulation, fluid=ln.fluid, **{"from": f"tee:{tu}"},
+                          to=f"tee:{td}", sheet=ln.sheet, layout=a.bypass_layout or LineLayout(), origin=o,
                           items=[Item(kind="valve", type="globe", role="bypass",
                                       position="CSC" if a.sis else "NC", origin=o)]))
     return items, extra
@@ -346,8 +346,8 @@ def trap_station(ctx: _Ctx, run: Run, a: TrapStation):
     if a.bypass:
         items.append(Item(kind="tee", id=td, origin=o))
         extra.append(Line(seq=ctx.seq(a.bypass_seq, ln.seq), size=ln.size, service=ln.service, spec=ln.spec,
-                          insulation=ln.insulation, fluid=ln.fluid, **{"from": f"tee:{tu}"}, to=f"tee:{td}",
-                          sheet=ln.sheet, origin=o,
+                          area=ln.area, insulation=ln.insulation, fluid=ln.fluid, **{"from": f"tee:{tu}"},
+                          to=f"tee:{td}", sheet=ln.sheet, origin=o,
                           items=[Item(kind="valve", type="globe", role="bypass", position="NC", origin=o)]))
     return items, extra
 
@@ -459,6 +459,7 @@ class LineData(_P):
     size: float
     service: str
     spec: str
+    area: Optional[str] = None
     insulation: Optional[str] = None
     fluid: Optional[str] = None
     layout: Optional[LineLayout] = None
@@ -556,7 +557,8 @@ def pump_set(ctx: _Ctx, a: PumpSet):
         """A line with the header's data; a branch takes only seq, layout and items from its override."""
         d = override or (None if branch else data)
         return Line(seq=ctx.seq(d.seq if d else None, seq_base), size=data.size, service=data.service, spec=data.spec,
-                    insulation=data.insulation, fluid=data.fluid or fluid, **{"from": frm}, to=to, sheet=a.sheet,
+                    area=(d.area if d and d.area else data.area), insulation=data.insulation,
+                    fluid=data.fluid or fluid, **{"from": frm}, to=to, sheet=a.sheet,
                     layout=(d.layout if d else None) or LineLayout(),
                     continued=(d.continued if d else None) or LineLayout(), sheet_break=d.sheet_break if d else None,
                     items=items + _items_or_calls(d.items if d else [], o), origin=o)
@@ -587,7 +589,8 @@ def pump_set(ctx: _Ctx, a: PumpSet):
             lay = LineLayout.model_validate(lays[k]) if k < len(lays) and lays[k] else LineLayout()
             relief_lines.append(Line(
                 seq=ctx.seq(None, a.discharge.seq or "1"), size=r.get("size", 1), service=a.discharge.service,
-                spec=a.discharge.spec, fluid=a.discharge.fluid or fluid, **{"from": f"tee:{rt}"}, to=to,
+                spec=a.discharge.spec, area=a.discharge.area, fluid=a.discharge.fluid or fluid,
+                **{"from": f"tee:{rt}"}, to=to,
                 sheet=a.sheet, origin=o, layout=lay,
                 items=[Item(kind="psv", tag=reliefs[k], set_pressure_barg=r.get("set_pressure_barg"), origin=o)]))
         if a.blind:
@@ -623,7 +626,7 @@ def pump_set(ctx: _Ctx, a: PumpSet):
         mf_items += _items_or_calls(mf.items, o)
         mf_items.append(_valve(ctx, mf.size, origin=o))
         ctx.lines.append(Line(seq=ctx.seq(mf.seq, dis.seq), size=mf.size, service=a.discharge.service,
-                              spec=a.discharge.spec, insulation=a.discharge.insulation,
+                              spec=a.discharge.spec, area=a.discharge.area, insulation=a.discharge.insulation,
                               fluid=a.discharge.fluid or fluid, **{"from": f"tee:{mf_tee}"}, to=mf.to, sheet=a.sheet,
                               layout=mf.layout or LineLayout(), continued=mf.continued or LineLayout(),
                               items=mf_items, origin=o,
@@ -713,6 +716,7 @@ class LevelBridle(_P):
     seq: Optional[str] = None
     service: Optional[str] = None
     spec: Optional[str] = None
+    area: Optional[str] = None
     lg: Optional[str] = Field(None, description="Gauge glass tag")
     lt: Optional[str] = Field(None, description="Level transmitter tag")
     switches: list[str] = Field([], description="Level switch tags on the bridle, e.g. LSHH-103")
@@ -742,7 +746,8 @@ def level_bridle(ctx: _Ctx, a: LevelBridle):
             ctx.instrument(tag, o, location="field")
     items += [_valve(ctx, 0.75, role="vent", type=ctx.block_type(0.75), end=end, origin=o),
               _valve(ctx, a.size, origin=o)]
-    ctx.lines.append(Line(seq=ctx.seq(a.seq, "1"), size=a.size, service=service, spec=spec, fluid=e.contents,
+    ctx.lines.append(Line(seq=ctx.seq(a.seq, "1"), size=a.size, service=service, spec=spec,
+                          area=a.area or (ref.area if ref else None), fluid=e.contents,
                           **{"from": f"{e.tag}:{a.bottom}"}, to=f"{e.tag}:{a.top}", sheet=e.sheet,
                           layout=a.layout or LineLayout(start_dir=a.side, end_dir={"left": "right", "right": "left"}[a.side]),
                           items=items, origin=o, notes=["Level bridle"]))
@@ -754,6 +759,7 @@ class Hose(_P):
     spec: str
     seq: Optional[str] = None
     size: float = 1
+    area: Optional[str] = None
     header: Optional[str] = None
     layout: Optional[LineLayout] = None
 
@@ -776,7 +782,8 @@ def utility_station(ctx: _Ctx, a: UtilityStation):
             items.append(Item(kind="check_valve", type="lift", origin=o))
         items.append(Item(kind="hose_connection", origin=o))
         header = h.header or (f.name if f else h.fluid)
-        ctx.lines.append(Line(seq=ctx.seq(h.seq, "1"), size=h.size, service=h.service, spec=h.spec, fluid=h.fluid,
+        ctx.lines.append(Line(seq=ctx.seq(h.seq, "1"), size=h.size, service=h.service, spec=h.spec,
+                              area=h.area, fluid=h.fluid,
                               **{"from": f"utility:{header}"}, to=f"open:Utility station {a.tag}", sheet=a.sheet,
                               layout=h.layout or LineLayout(), items=items, origin=o))
 

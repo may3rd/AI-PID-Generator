@@ -111,6 +111,7 @@ then the closure (TR-13). Hand-written drains are not changed; `elaborate` fixes
   - a minimum-flow recycle with an RO (`min_flow`);
   - one PSV per pump for PD pumps (`relief`, required for PD).
 - **Required:** `tags`, `name`, `from`, `to`, `suction`, `discharge`. Each of `suction` and `discharge` gives at least `size`, `service` and `spec`.
+- **Line metadata:** `suction`, `discharge`, branches and `min_flow` accept the optional `area` field used by profiles with `{area}` in their line-number format.
 - **Options:**
   - `discharge.items` continues the header after the pumps, for example a `cv_station` and a `battery_limit`.
   - `suction_branches` and `discharge_branches` set each spare's seq and layout.

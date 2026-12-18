@@ -206,3 +206,44 @@ def test_build_command_counts_blocking_findings(tmp_path):
     m = tmp_path / "model.json"
     m.write_text(json.dumps(d), encoding="utf-8")
     assert cli.build(m, tmp_path / "out", render=False) >= 1
+
+
+def test_revision_by_defaults_to_project_metadata(tmp_path):
+    model = load(TK101)
+    model = model.model_copy(update={"drawn_by": "J. Engineer", "checked_by": "A. Checker"})
+    model.sheets = [s.model_copy(update={"revisions": [
+        r.model_copy(update={"by": "", "checked": ""}) for r in s.revisions]}) for s in model.sheets]
+    profile = Profile.load(model.profile)
+    b = SheetBuilder(model, profile, "P&ID-101", sheet_no=1, sheet_count=1)
+    svg = tmp_path / "meta.svg"
+    b.save(svg)
+    text = svg.read_text(encoding="utf-8")
+    assert ">J. Engineer<" in text
+    assert ">A. Checker<" in text
+    assert ">Claude<" not in text
+
+
+def test_revision_by_overrides_project_metadata_and_defaults_blank(tmp_path):
+    model = load(TK101)
+    model = model.model_copy(update={"drawn_by": "Project Drafter"})
+    model.sheets = [s.model_copy(update={"revisions": [
+        r.model_copy(update={"by": "Rev Drafter"}) for r in s.revisions]}) for s in model.sheets]
+    profile = Profile.load(model.profile)
+    b = SheetBuilder(model, profile, "P&ID-101", sheet_no=1, sheet_count=1)
+    svg = tmp_path / "meta2.svg"
+    b.save(svg)
+    text = svg.read_text(encoding="utf-8")
+    assert ">Rev Drafter<" in text
+    assert ">Project Drafter<" not in text
+
+    from pidgen.model import PidModel
+    import json
+    data = json.loads(TK101.read_text(encoding="utf-8"))
+    data.pop("drawn_by", None)
+    for s in data.get("sheets", []):
+        for r in s.get("revisions", []):
+            r.pop("by", None)
+    bare = PidModel.model_validate(data)
+    assert bare.drawn_by == ""
+    by_alias = PidModel.model_validate({**data, "by": "Plant Engineer"})
+    assert by_alias.drawn_by == "Plant Engineer"

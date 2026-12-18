@@ -7,7 +7,7 @@ Run it from this folder: python gen_model.py
 import json
 from pathlib import Path
 
-REV = [{"rev": "A", "date": "2026-12-08", "description": "Issued for review", "by": "Claude"}]
+REV = [{"rev": "A", "date": "2026-12-08", "description": "Issued for review", "by": ""}]
 
 
 def sheet(number, title):

@@ -233,3 +233,35 @@ Keep the generator script. When the user asks for a change, edit the script and 
 Bump the revision identifier on each delivered version.
 
 After any change, re-run the full checklist. Moving one element commonly breaks a label two zones away.
+
+### 8. Title block and revision metadata
+
+The title block is intentionally minimal and flexible because it varies project by project and plant by plant. Do not hardcode a company, plant or vendor block.
+
+**Copy from example when creating a real drawing:** start from the sheet/metadata shape in `examples/tk101/model.json` (or `examples/c201/model.json`) and replace its values with the project's own metadata. A minimal block looks like:
+
+```json
+{
+  "project": "Project or plant name",
+  "title": "Unit or drawing set title",
+  "drawn_by": "Engineer name",
+  "checked_by": "Checker name",
+  "sheets": [
+    {
+      "number": "P&ID-101",
+      "title": "Sheet title",
+      "status": "ISSUED FOR REVIEW",
+      "revisions": [
+        {"rev": "A", "date": "2026-01-15", "description": "Issued for review",
+         "by": "Engineer name", "checked": "Checker name"}
+      ]
+    }
+  ]
+}
+```
+
+- The project-level fields `drawn_by`, `checked_by` and `approved_by` are optional (aliases `by`, `checked`, `approved`). They supply the revision-table BY and CHK cells when a revision does not name its own `by` / `checked`.
+- Per-sheet `revisions[].by` and `revisions[].checked` override the project defaults for that revision.
+- If no metadata is supplied, the BY and CHK cells are left blank; never hardcode an author name in the generator.
+- Keep the rest of the title block to the standard minimal fields (project, title, drawing number, sheet X of Y, revision, date, status).
+

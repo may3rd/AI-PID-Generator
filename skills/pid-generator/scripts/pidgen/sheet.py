@@ -2005,7 +2005,8 @@ class SheetBuilder:
             number=self.number, sheet_no=self.sheet_no, sheet_count=self.sheet_count,
             rev=revs[-1].rev if revs else "-", status=self.sheet.status if self.sheet else "NOT FOR CONSTRUCTION",
             date=revs[-1].date if revs else "")
-        rev_top = furniture.revision_table(d, g, revs, tb_top)
+        rev_top = furniture.revision_table(d, g, revs, tb_top, default_by=self.m.drawn_by,
+                                           default_checked=self.m.checked_by)
         notes = list(self.m.notes)
         notes += [f"Line {ln.seq}: {t}" for ln in self.m.lines if self.on_sheet(ln) for t in ln.notes]
         holds = list(self.m.holds)

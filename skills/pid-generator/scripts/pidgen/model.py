@@ -57,7 +57,7 @@ import json
 import sys
 from typing import Union, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 SCHEMA_VERSION = "0.1"
 
@@ -254,7 +254,18 @@ class Line(_M):
     size: float
     service: str
     spec: str
+    area: Optional[str] = Field(None, description="Optional plant/unit area code for profiles whose line-number "
+                                                    "format includes {area}, e.g. '21'")
     insulation: Optional[str] = None
+
+    @field_validator("area", mode="before")
+    @classmethod
+    def _area_as_text(cls, v):
+        if v is None or isinstance(v, str):
+            return v
+        if isinstance(v, float) and v.is_integer():
+            return str(int(v))
+        return str(v)
     fluid: str
     from_: str = Field(alias="from")
     to: str
@@ -343,6 +354,14 @@ class PidModel(_M):
     project: str
     title: str
     profile: str = "isa-ansi-d"
+    drawn_by: str = Field("", validation_alias=AliasChoices("drawn_by", "by"),
+                          description="Project metadata: name shown in the revision table BY cell when a "
+                                      "revision does not give its own; blank when not supplied")
+    checked_by: str = Field("", validation_alias=AliasChoices("checked_by", "checked"),
+                            description="Project metadata: name shown in the revision table CHK cell when a "
+                                        "revision does not give its own; blank when not supplied")
+    approved_by: str = Field("", validation_alias=AliasChoices("approved_by", "approved"),
+                             description="Project metadata: approver name kept for project customisation")
     fluids: list[Fluid] = []
     equipment: list[Equipment] = []
     lines: list[Line] = []

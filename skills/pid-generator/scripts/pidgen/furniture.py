@@ -119,7 +119,7 @@ def title_block(d, g: Geometry, *, project, title, number, sheet_no, sheet_count
     return y0
 
 
-def revision_table(d, g: Geometry, revisions, bottom):
+def revision_table(d, g: Geometry, revisions, bottom, *, default_by="", default_checked=""):
     x0, x1 = g.right_col, g.frame[2]
     rows = max(3, len(revisions))
     h = 30 + rows * 26
@@ -135,7 +135,9 @@ def revision_table(d, g: Geometry, revisions, bottom):
     d.add(f'<line x1="{x0}" y1="{y0 + 30}" x2="{x1}" y2="{y0 + 30}" stroke="{INK}" stroke-width="1"/>')
     for i, r in enumerate(reversed(revisions)):
         y = y0 + 30 + (i + 1) * 26 - 8
-        for cx, val in zip(cols, (r.rev, r.date, r.description, r.by, r.checked)):
+        vals = (r.rev, r.date, r.description,
+                r.by or default_by or "", r.checked or default_checked or "")
+        for cx, val in zip(cols, vals):
             _t(d, cx + 8, y, val, 12)
     d.add("</g>")
     return y0

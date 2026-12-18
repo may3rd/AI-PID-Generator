@@ -182,8 +182,7 @@ def build_legend(model: PidModel, profile: Profile, number: str, sheet_no: int, 
         d.add(f'<text x="{c.x + 110:.1f}" y="{c.y:.1f}" font-size="13" fill="{INK}">{esc(text)}</text>')
         c.y += 28
     c.heading("LINE NUMBER")
-    example = profile.data["line_number"]["format"] + profile.data["line_number"].get("insulation_suffix", "")
-    c.row("FORMAT", example.replace("{", "").replace("}", "").upper(), key_w=110)
+    c.row("FORMAT", profile.line_number_example(), key_w=110)
     services = sorted({ln.service for ln in model.lines})
     for s in services:
         c.row(s, profile.services.get(s, "?"), key_w=70)
@@ -267,7 +266,8 @@ def build_legend(model: PidModel, profile: Profile, number: str, sheet_no: int, 
                                rev=model.sheets[0].revisions[-1].rev if model.sheets and model.sheets[0].revisions else "-",
                                status=model.sheets[0].status if model.sheets else "NOT FOR CONSTRUCTION",
                                date=model.sheets[0].revisions[-1].date if model.sheets and model.sheets[0].revisions else "")
-    rt = furniture.revision_table(d, g, model.sheets[0].revisions if model.sheets else [], tb)
+    rt = furniture.revision_table(d, g, model.sheets[0].revisions if model.sheets else [], tb,
+                                  default_by=model.drawn_by, default_checked=model.checked_by)
     furniture.notes_column(d, g, [("NOTES", ["Symbols and codes shown are those used on this set.",
                                              "Line numbers per the line number key."])], rt - 20)
     d._render_placed()
