@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Designs and draws multi-sheet P&IDs from a process description or a PFD, with the lists and a validated DEXPI 2.0.1 file.",
   "author": { "name": "Scott Duncan", "url": "https://scottduncanai.com/" },
-  "homepage": "https://github.com/ScottDuncanAI/AI-PID-Generator",
+  "homepage": "https://github.com/may3rd/AI-PID-Generator",
   "license": "MIT",
   "keywords": ["p&id", "dexpi", "isa-5.1", "process-engineering", "chemical-engineering"],
   "skills": ["skills/pid-generator"]
